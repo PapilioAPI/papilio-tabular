@@ -37,7 +37,8 @@ class Delimited(Generic[T]):
         """Read a file and validate each row."""
         with open(source, encoding=self._encoding, newline="") as stream:
             rows = DictReader(stream, delimiter=self._delimiter, strict=True)
-            return list(map(self._validate, rows))
+            mapped = map(self._validate, rows)
+            return list(mapped)
 
     def write(self, destination: FilePath, rows: Iterable[T], /) -> None:
         """Write rows and replace the destination after the file is complete."""
@@ -52,7 +53,8 @@ class Delimited(Generic[T]):
                     extrasaction="ignore",
                 )
                 writer.writeheader()
-                writer.writerows(map(_dump, rows))
+                mapped = map(_dump, rows)
+                writer.writerows(mapped)
             output.replace(path)
 
     async def read_async(self, source: FilePath, /) -> list[T]:
@@ -66,7 +68,8 @@ class Delimited(Generic[T]):
     async def write_async(self, destination: FilePath, rows: Iterable[T], /) -> None:
         """Write rows using an asynchronous file."""
         path = Path(destination)
-        async with AsyncTemporaryDirectory(dir=str(path.parent)) as work:
+        parent = str(path.parent)
+        async with AsyncTemporaryDirectory(dir=parent) as work:
             output = AsyncPath(work) / path.name
             async with await output.open(
                 "w", encoding=self._encoding, newline=""
@@ -78,5 +81,6 @@ class Delimited(Generic[T]):
                     extrasaction="ignore",
                 )
                 await writer.writeheader()
-                await writer.writerows(map(_dump, rows))
+                mapped = map(_dump, rows)
+                await writer.writerows(mapped)
             await output.replace(path)

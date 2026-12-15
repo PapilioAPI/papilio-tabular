@@ -48,7 +48,8 @@ class Jsonl(Generic[T]):
         with TemporaryDirectory(dir=path.parent) as work:
             output = Path(work) / path.name
             with output.open("w", encoding="utf-8", newline="") as stream:
-                stream.writelines(map(_encode, rows))
+                mapped = map(_encode, rows)
+                stream.writelines(mapped)
             output.replace(path)
 
     @asynccontextmanager
@@ -56,25 +57,27 @@ class Jsonl(Generic[T]):
         self, source: FilePath, /
     ) -> AsyncGenerator[AsyncIterator[T]]:
         """Stream validated records from an asynchronous file."""
-        async with (
-            await open_file(source, "rb") as stream,
-            aclosing(self._read_async(source, stream)) as rows,
-        ):
-            yield rows
+        async with await open_file(source, "rb") as stream:
+            records = self._read_async(source, stream)
+            async with aclosing(records) as rows:
+                yield rows
 
     async def write_async(
         self, destination: FilePath, rows: Iterable[T] | AsyncIterable[T], /
     ) -> None:
         """Write records from a regular or async iterable to an asynchronous file."""
         path = Path(destination)
-        async with AsyncTemporaryDirectory(dir=str(path.parent)) as work:
+        parent = str(path.parent)
+        async with AsyncTemporaryDirectory(dir=parent) as work:
             output = AsyncPath(work) / path.name
             async with await output.open("w", encoding="utf-8", newline="") as stream:
                 if isinstance(rows, AsyncIterable):
                     async for row in rows:
-                        await stream.write(_encode(row))
+                        encoded = _encode(row)
+                        await stream.write(encoded)
                 else:
-                    await stream.writelines(map(_encode, rows))
+                    mapped = map(_encode, rows)
+                    await stream.writelines(mapped)
             await output.replace(path)
 
     async def _read_async(

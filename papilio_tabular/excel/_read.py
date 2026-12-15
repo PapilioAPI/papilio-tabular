@@ -32,7 +32,9 @@ def read_models(
                 raise HeaderExc(sheet.name, sheet.header, "expected a worksheet")
 
             rows = worksheet.iter_rows(min_row=sheet.header, values_only=True)
-            with closing(rows), closing(sheet.decode(rows, issues)) as records:
-                yield records
+            with closing(rows):
+                decoded = sheet.decode(rows, issues)
+                with closing(decoded) as records:
+                    yield records
         finally:
             workbook.close()

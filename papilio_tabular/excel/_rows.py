@@ -26,9 +26,11 @@ def decode_rows(
     header: int,
     issues: list[RowIssue] | None,
 ) -> Generator[T]:
-    indexes = _header_indexes(next(rows, ()), columns, name, header)
+    first = next(rows, ())
+    indexes = _header_indexes(first, columns, name, header)
     keys = tuple(indexes)
-    positions = tuple(indexes.values())
+    members = indexes.values()
+    positions = tuple(members)
     width = max(positions) + 1
     select = _select_values(positions)
     validate = adapter.validate_python
@@ -42,7 +44,8 @@ def decode_rows(
         if all(value is None for value in values):
             continue
         try:
-            fields = dict(zip(keys, values))
+            pairs = zip(keys, values)
+            fields = dict(pairs)
             record = validate(fields, by_alias=False, by_name=True)
         except ValidationError as error:
             failures = _row_issues(error, indexes, name, row_number)
@@ -93,9 +96,10 @@ def _select_values(
     if len(positions) == 1:
         index = positions[0]
         return lambda row: (row[index],)
-    return cast(
-        Callable[[tuple[object, ...]], tuple[object, ...]], itemgetter(*positions)
+    select = cast(
+        Callable[..., Callable[[tuple[object, ...]], tuple[object, ...]]], itemgetter
     )
+    return select(*positions)
 
 
 def _row_issues(
@@ -104,7 +108,11 @@ def _row_issues(
     issues: list[RowIssue] = []
     for detail in error.errors(include_url=False, include_input=False):
         field = detail["loc"]
-        index = indexes.get(str(field[0])) if field else None
+        index = None
+        if field:
+            key = str(field[0])
+            index = indexes.get(key)
         column = get_column_letter(index + 1) if index is not None else None
-        issues.append(RowIssue(name, row, column, field, detail["msg"]))
+        issue = RowIssue(name, row, column, field, detail["msg"])
+        issues.append(issue)
     return tuple(issues)

@@ -53,8 +53,10 @@ class Sheet(Generic[T]):
             if label in labels:
                 raise ValueError(f"Duplicate model headers for sheet {name!r}.")
             labels.add(label)
-            columns.append(Col(label, annotation.number_format))
-            input_columns.append(ReadColumn(field.name, label, field.required))
+            column = Col(label, annotation.number_format)
+            columns.append(column)
+            field_column = ReadColumn(field.name, label, field.required)
+            input_columns.append(field_column)
 
         self._name = name
         self._header = header

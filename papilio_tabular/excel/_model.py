@@ -16,11 +16,14 @@ class ModelField:
 
 
 def model_fields(model: type[object]) -> tuple[ModelField, ...]:
+    result: list[ModelField] = []
     if issubclass(model, BaseModel):
-        return tuple(
-            ModelField(name, field.is_required(), tuple(field.metadata))
-            for name, field in model.model_fields.items()
-        )
+        for name, info in model.model_fields.items():
+            required = info.is_required()
+            metadata = tuple(info.metadata)
+            item = ModelField(name, required, metadata)
+            result.append(item)
+        return tuple(result)
 
     if is_dataclass(model):
         declared = fields(model)
@@ -29,22 +32,24 @@ def model_fields(model: type[object]) -> tuple[ModelField, ...]:
             if any(field.init and isinstance(field.type, str) for field in declared)
             else {}
         )
-        return tuple(
-            ModelField(
-                field.name,
-                field.default is MISSING and field.default_factory is MISSING,
-                getattr(hints.get(field.name, field.type), "__metadata__", ()),
-            )
-            for field in declared
-            if field.init
-        )
+        for field in declared:
+            if not field.init:
+                continue
+            annotation = hints.get(field.name, field.type)
+            metadata = getattr(annotation, "__metadata__", ())
+            required = field.default is MISSING and field.default_factory is MISSING
+            item = ModelField(field.name, required, metadata)
+            result.append(item)
+        return tuple(result)
 
     raise TypeError("An Excel model must be a Pydantic model or a dataclass.")
 
 
 def projection(names: tuple[str, ...]) -> Callable[[object], tuple[OutputValue, ...]]:
     if len(names) == 1:
-        getter = cast(Callable[[object], OutputValue], attrgetter(names[0]))
+        read_field: object = attrgetter(names[0])
+        getter = cast(Callable[[object], OutputValue], read_field)
         return lambda model: (getter(model),)
 
-    return cast(Callable[[object], tuple[OutputValue, ...]], attrgetter(*names))
+    read_fields: object = attrgetter(*names)
+    return cast(Callable[[object], tuple[OutputValue, ...]], read_fields)

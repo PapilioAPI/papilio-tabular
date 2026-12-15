@@ -53,7 +53,8 @@ def _write_sheet(workbook: Workbook, sheet: SheetData) -> None:
             if write_row(row_index, 0, row) != 0:
                 raise ValueError(f"Cannot write {sheet.name!r}, row {row_index + 1}.")
             continue
-        for column_index, (value, cell_format) in enumerate(zip(row, formats)):
+        pairs = zip(row, formats)
+        for column_index, (value, cell_format) in enumerate(pairs):
             status = write(row_index, column_index, value, cell_format)
             if status != 0:
                 raise ValueError(
