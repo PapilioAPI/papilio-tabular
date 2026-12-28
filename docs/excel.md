@@ -1,5 +1,7 @@
 # Excel
 
+> Development checkout · [Install from source](../README.md#install-from-source) first. Use the matching checkout for any Papilio package named in the examples.
+
 Install the Excel extra for typed workbook reads, exports, and templates.
 
 ```sh
@@ -95,4 +97,4 @@ Declare `Excel` as a dependency in your service constructor. The provider
 supplies one stateless instance at application scope. Workbook handles
 belong to individual operations. From async code, run synchronous Excel
 work with `asyncio.to_thread` or the optional
-[Papilio Tools thread helpers](https://github.com/amupouya/papilio-tools/blob/main/docs/asyncio.md#threads).
+[Papilio Helpers thread helpers](https://github.com/amupouya/papilio-helpers/blob/main/docs/asyncio.md#threads).

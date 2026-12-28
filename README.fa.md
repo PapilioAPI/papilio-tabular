@@ -1,41 +1,54 @@
-<div align="center" dir="rtl">
+<div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/amupouya/papilio-tabular/main/assets/logo-dark.webp">
-    <img src="https://raw.githubusercontent.com/amupouya/papilio-tabular/main/assets/logo-light.webp" width="540" alt="Papilio Tabular">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img src="assets/banner-light.svg" width="540" alt="Papilio Tabular">
   </picture>
   <h1>Papilio Tabular</h1>
-  <p>خواندن و نوشتن تایپ‌دار Excel، CSV، TSV و JSON Lines برای برنامه‌های ماژولار پایتون</p>
-  <p>
-    <a href="https://github.com/amupouya/papilio-tabular/blob/main/CHANGELOG.md"><img alt="نسخهٔ مخزن 0.1.0" src="https://img.shields.io/badge/version-0.1.0-2051DF"></a>
-    <a href="https://pypi.org/project/papilio-tabular/"><img alt="نسخهٔ منتشرشده در PyPI" src="https://img.shields.io/pypi/v/papilio-tabular?color=2051DF"></a>
-    <a href="https://github.com/amupouya/papilio-tabular/actions/workflows/ci.yml"><img alt="وضعیت CI روی main" src="https://github.com/amupouya/papilio-tabular/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
-    <a href="https://t.me/papilio_framework"><img alt="کانال تلگرام Papilio" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>
-    <a href="https://pypi.org/project/papilio-tabular/"><img alt="پایتون 3.11–3.14" src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-3776AB?logo=python&amp;logoColor=white"></a>
-    <a href="https://github.com/amupouya/papilio-tabular/blob/main/LICENSE"><img alt="مجوز MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
-  </p>
-  <p>
-    <a href="https://github.com/amupouya/papilio-tabular/blob/main/docs/README.md">مستندات</a> ·
-    <a href="https://github.com/amupouya/papilio-tabular/releases">انتشارها</a> ·
-    <a href="https://github.com/amupouya/papilio-tabular/blob/main/CHANGELOG.md">تغییرات</a> ·
-    <a href="https://github.com/amupouya/papilio-tabular/blob/main/README.md">English</a>
-  </p>
 </div>
 
-برای Excel از شیت و قالب، برای CSV و TSV از رکوردهای تخت، و برای JSONL از
-رکوردهای تودرتو و خواندن خط‌به‌خط استفاده کنید. هر فرمت افزونهٔ مستقل دارد
-و به پروژه‌های دیگر Papilio وابسته نیست.
+[English](README.md) · [راهنما](docs/README.md) · [معماری](ARCHITECTURE.md) · [مشارکت](CONTRIBUTING.md) · [امنیت](SECURITY.md) · [MIT](LICENSE)
 
-برای اجرای نمونهٔ JSONL، بسته را با افزونهٔ `jsonl` نصب کنید.
+خواندن و نوشتن ردیف‌های داده در متن جداشده، JSON Lines و Excel.
+
+فرمت و مدل Pydantic هر ردیف را انتخاب کنید. داخل محدودهٔ خواندن، ردیف‌ها را به‌تدریج پردازش کنید.
+
+## نصب از سورس
+
+نسخهٔ توسعه • پایتون >=3.11. در محیط مجازی و از ریشهٔ مخزن اجرا کنید.
 
 ```sh
-python -m pip install 'papilio-tabular[jsonl]'
+python -m pip install ".[jsonl]"
 ```
 
-[نمونهٔ قابل اجرا](README.md#quickstart) یک رکورد
-تودرتو را می‌نویسد و مقدار `{'ok': 2}` را بعد از خواندن چاپ می‌کند.
+برای نمونهٔ زیر • `jsonl`
 
-- [راهنمای Excel](https://github.com/amupouya/papilio-tabular/blob/main/docs/excel.md)
-- [راهنمای CSV و TSV](https://github.com/amupouya/papilio-tabular/blob/main/docs/delimited.md)
-- [راهنمای JSONL](https://github.com/amupouya/papilio-tabular/blob/main/docs/jsonl.md)
+## نمونه
 
-[مجوز MIT](https://github.com/amupouya/papilio-tabular/blob/main/LICENSE)
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from pydantic import BaseModel
+from papilio_tabular.jsonl import Jsonl
+
+class Row(BaseModel):
+    id: int
+
+items = Jsonl(Row)
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "rows.jsonl"
+    items.write(path, [Row(id=7)])
+    with items.iter_read(path) as rows:
+        assert next(rows).id == 7
+```
+
+## امکانات اختیاری
+
+`all`, `delimited`, `dishka`, `excel`, `jsonl`
+
+نمونهٔ نصب
+
+```sh
+python -m pip install ".[delimited]"
+```
+
+[راهنمای استفاده و تنظیمات](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-tabular/issues)
