@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "papilio-tabular"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Typed Excel, CSV, TSV, and JSON Lines files for Python"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -63,3 +63,6 @@ select = ["E", "F", "I"]
 include = ["papilio_tabular", "tests"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
+
+[tool.flow.test]
+extras = ["all"]
