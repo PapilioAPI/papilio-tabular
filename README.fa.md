@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio Tabular">
+    <img src="assets/banner-light.svg" width="1120" alt="Papilio Tabular">
   </picture>
   <h1>Papilio Tabular</h1>
 </div>
@@ -12,9 +12,9 @@
 
 فرمت و مدل Pydantic هر ردیف را انتخاب کنید. داخل محدودهٔ خواندن، ردیف‌ها را به‌تدریج پردازش کنید.
 
-## نصب از سورس
+## نصب از کد محلی
 
-نسخهٔ توسعه • پایتون >=3.11. در محیط مجازی و از ریشهٔ مخزن اجرا کنید.
+پایتون >=3.11 · دستور را از ریشهٔ مخزن در یک محیط مجازی اجرا کنید.
 
 ```sh
 python -m pip install ".[jsonl]"
@@ -50,5 +50,9 @@ with TemporaryDirectory() as folder:
 ```sh
 python -m pip install ".[delimited]"
 ```
+
+## بسته‌های مرتبط
+
+[`papilio-docs`](https://github.com/PapilioAPI/papilio-docs) · [`papilio-files`](https://github.com/PapilioAPI/papilio-files) · [همهٔ بسته‌های Papilio](https://github.com/PapilioAPI/papilio/blob/main/README.fa.md#ابزارهای-اکوسیستم)
 
 [راهنمای استفاده و تنظیمات](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-tabular/issues)

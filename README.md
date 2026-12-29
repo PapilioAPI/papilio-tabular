@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-    <img src="assets/banner-light.svg" width="540" alt="Papilio Tabular">
+    <img src="assets/banner-light.svg" width="1120" alt="Papilio Tabular">
   </picture>
   <h1>Papilio Tabular</h1>
 </div>
@@ -12,9 +12,9 @@ Read and write rows in delimited text, JSON Lines and Excel files.
 
 Pick an input format and supply a Pydantic row model. Consume records incrementally inside the reader context.
 
-## Install from source
+## Install from a checkout
 
-Development build • Python >=3.11. Run in a virtual environment from the repository root.
+Python >=3.11 · Run from the repository root in a virtual environment.
 
 ```sh
 python -m pip install ".[jsonl]"
@@ -50,5 +50,9 @@ Example installation
 ```sh
 python -m pip install ".[delimited]"
 ```
+
+## Related packages
+
+[`papilio-docs`](https://github.com/PapilioAPI/papilio-docs) · [`papilio-files`](https://github.com/PapilioAPI/papilio-files) · [All Papilio packages](https://github.com/PapilioAPI/papilio#explore-the-ecosystem)
 
 [Usage and configuration](docs/README.md) · [GitHub Issues](https://github.com/PapilioAPI/papilio-tabular/issues)
