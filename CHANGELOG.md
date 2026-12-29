@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 0.0.1
 
 Read and write rows in delimited text, JSON Lines and Excel files.
 
